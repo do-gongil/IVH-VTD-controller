@@ -1,10 +1,19 @@
 # IVH-VTD-controller
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![VTD](https://img.shields.io/badge/VTD-OpenDRIVE%201.8-555555?style=flat-square)
+![Result](https://img.shields.io/badge/SW%EC%A4%91%EC%8B%AC%EB%8C%80%ED%95%99%EC%82%AC%EC%97%85%EB%8B%A8%EC%9E%A5%EC%83%81-%EC%9E%A5%EB%A0%A4%EC%83%81-FFB000?style=flat-square)
+
 VTD(Virtual Test Drive) 시뮬레이터용 자율주행 제어기입니다.
 TCP 락스텝으로 시뮬레이터와 20 Hz 로 주고받으며, OpenDRIVE HD 맵 위에서 경유지 CSV 를
 차로 단위 주행 경로로 계획하고 순수추종 횡제어와 속도 프로파일로 주행합니다.
 
-## Architecture
+**결과:** 한라대학교 SW중심대학사업단장상 [장려상] — HL FMA [Simulation], 2026
+
+## System overview
+
+### 모듈 구성
 
 | 모듈 | 줄 수 | 역할 |
 |---|---|---|
@@ -20,7 +29,7 @@ TCP 락스텝으로 시뮬레이터와 20 Hz 로 주고받으며, OpenDRIVE HD �
 시뮬레이터가 객체 타입을 주지 않기 때문에, 콘·보행자·차량 구분은 치수와 속도로 직접 분류합니다.
 에고 속도도 제공되지 않아 위치 차분으로 유도합니다.
 
-### 모듈 / 데이터 흐름
+### 데이터 흐름
 
 `run_controller.py` 의 실행 순서와 `hlfma` 패키지 내부 import 를 그대로 옮긴 그림입니다.
 
@@ -63,6 +72,28 @@ stateDiagram-v2
 
 - 리스폰(한 스텝 5 m 초과 이동)은 상태와 무관하게 남은 거리 > 40 m 면 `DRIVE`, 아니면 `FINISHING` 으로 되돌립니다.
 - 정지 감시(워치독 L1~L3)는 상태를 바꾸지 않고 `stuck_level` 로 제약만 단계적으로 풉니다.
+
+## Folder structure
+
+```
+IVH-VTD-controller/
+├── run_controller.py              진입점: 경로 계획 → TCP 락스텝 주행 루프
+├── hlfma.json                     RunConfig 오버라이드 (JSON)
+├── HL_FMA_VTD_ROUTE.csv           경유지 CSV (seq,x,y)
+├── requirements.txt               numpy
+├── hlfma/
+│   ├── odr.py                     OpenDRIVE 파서
+│   ├── planner.py                 경유지 → 차로 단위 경로
+│   ├── route.py                   경로 + 지점별 속도 상한
+│   ├── controller.py              거동 상태기계 · 순수추종 · 속도 프로파일
+│   ├── perception.py              객체 분류 · 콘 판정
+│   ├── hlvtd.py                   VTD TCP 락스텝 클라이언트
+│   ├── config.py                  차량 제원 · 제어 상수 · RunConfig
+│   └── runlog.py                  실행별 로그
+├── tools/                         시나리오 생성 · 경로 검사 · VTD 제어 (스크립트 11개)
+├── tests/                         unittest 4개 파일 + fixtures/
+└── .github/workflows/ci.yml       CI
+```
 
 ## Run
 
